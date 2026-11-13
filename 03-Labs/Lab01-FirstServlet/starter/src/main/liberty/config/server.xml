@@ -9,7 +9,7 @@
         <feature>cdi-4.0</feature>
         <feature>jsonb-3.0</feature>
         <feature>jsonp-2.1</feature>
-        
+
         <!-- MicroProfile 6.0 Features -->
         <feature>mpConfig-3.0</feature>
         <feature>mpHealth-4.0</feature>
