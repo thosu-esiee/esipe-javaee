@@ -21,7 +21,23 @@
         <!-- TODO: Add success message display -->
         <!-- Hint: Use c:if to check if param.message exists -->
         <!-- Display different messages based on param.message value (created, updated, deleted) -->
-        
+        <c:if test="${not empty param.message}">
+            <div class="success-message">
+                <c:choose>
+                    <c:when test="${param.message == 'created'}">
+                        <p>Client created successfully.</p>
+                    </c:when>
+                    <c:when test="${param.message == 'updated'}">
+                        <p>Client updated successfully.</p>
+                    </c:when>
+                    <c:when test="${param.message == 'deleted'}">
+                        <p>Client deleted successfully.</p>
+                    </c:when>
+                    <c:otherwise>
+                        <p>Operation completed successfully.</p>
+                    </c:otherwise>
+                </c:choose>
+            </div>
 
         <!-- TODO: Add search form (optional) -->
         <!-- <form method="get" action="{pageContext.request.contextPath}/clients" class="search-form">
@@ -51,25 +67,32 @@
                 <!-- - client.accounts.size() -->
                 <!-- - Action links: View, Edit, Delete -->
                 
-                <!-- Example structure:
-                <tr>
-                    <td>{client.id}</td>
-                    <td>c:out value="{client.name}" /></td>
-                    <td>TODO: email</td>
-                    <td>TODO: account count</td>
-                    <td>
-                        <a href="TODO: view link">View</a>
-                        <a href="TODO: edit link">Edit</a>
-                        TODO: Delete link (only if deletionEnabled is true)
-                    </td>
-                </tr>
-                -->
+                <!-- Example structure:-->
+                 <c:forEach var="client" items="${clients}">
+                    <tr>
+                        <td><c:out value="{client.id}" /></td>
+                        <td><c:out value="{client.name}" /></td>
+                        <td><c:out value="{client.email}" /></td>
+                        <td><c:out value="{client.accounts.size()}" /></td>
+                        <td>
+                            <a href="${pageContext.request.contextPath}/client?id=${client.id}&action=view">View</a>
+                            <a href="${pageContext.request.contextPath}/client?id=${client.id}&action=edit">Edit</a>
+                            <c:if test="${deletionEnabled}">
+                                <a href="${pageContext.request.contextPath}/client?id=${client.id}&action=delete">Delete</a>
+                            </c:if>
+                        </td>
+                    </tr>
                 
                 <!-- TODO: Close c:forEach -->
+                 </c:forEach>
                 
                 <!-- TODO: Add empty state if no clients -->
                 <!-- Hint: Use c:if with empty condition -->
-                
+                <c:if test="${empty clients}">
+                    <tr>
+                        <td colspan="5">No clients found.</td>
+                    </tr>
+                </c:if>
             </tbody>
         </table>
 
@@ -77,13 +100,13 @@
         <div class="actions">
             <!-- TODO: Add "New Client" button -->
             <!-- Link to: {pageContext.request.contextPath}/client?action=new -->
-            
+            <a href="${pageContext.request.contextPath}/client?action=new" class="btn btn-primary">New Client</a>
         </div>
 
         <footer>
             <p>
                 Total Clients: ${clients.size()}
-                <!-- TODO: Add more info if needed -->
+                <!-- TODO: Add more info if needed. No -->
             </p>
         </footer>
     </div>

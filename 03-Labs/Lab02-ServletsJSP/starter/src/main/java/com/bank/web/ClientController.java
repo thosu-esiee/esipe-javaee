@@ -318,6 +318,11 @@ public class ClientController extends HttpServlet {
 
         var id = Long.parseLong(req.getParameter("id"));
 
+        if (!deletionEnabled) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Client deletion is disabled");
+            return;
+        }
+
 
         var client = clientService.findById(id);
         if(client == null) {
