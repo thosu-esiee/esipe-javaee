@@ -26,11 +26,10 @@
             
             <!-- TODO: Display client name -->
             <!-- Hint: Use c:out for safety -->
-            
+            <p><strong>Name:</strong><c:out value=" ${client.name}" /></p>
 
             <!-- TODO: Display client email -->
-            
-
+            <p><strong>Name:</strong><c:out value=" ${client.email}" /></p>
         </div>
 
         <!-- Accounts Section -->
@@ -39,6 +38,37 @@
             
             <!-- TODO: Check if client has accounts -->
             <!-- Use c:choose with c:when and c:otherwise -->
+            <c:choose>
+                <c:when test="${empty client.accounts}">
+                 <p>This client has no accounts</p>
+                </c:when>
+                <c:otherwise>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Account Number</th>
+                                <th>Type</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <c:forEach var="account" items="${client.accounts}">
+                                <tr>
+                                    <td><c:out value=" ${account.number}" /></td>
+                                    <td><c:out value=" ${account.type}" /></td>
+                                    <td>
+                                        <fmt:formatNumber value="${account.balance}"
+                                                                                    type="currency"
+                                                                                    currencySymbol="€"
+                                                                                    maxFractionDigits="2"
+                                                                                    minFractionDigits="2" />
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                        </tbody>
+                    </table>
+                </c:otherwise>
+            </c:choose>
             
             <!-- If no accounts: -->
             <!-- <p class="no-data">No accounts found for this client.</p> -->
@@ -75,17 +105,27 @@
         <div class="actions">
             <!-- TODO: Add Edit button -->
             <!-- Link to: ${pageContext.request.contextPath}/client?action=edit&id=${client.id} -->
-            
+            <a href="${pageContext.request.contextPath}/client?action=edit&id=${client.id}" class="btn btn-primary">Edit</a>
 
             <!-- TODO: Add Delete button (only if deletionEnabled) -->
             <!-- Use c:if to check deletionEnabled -->
             <!-- Use form with POST method and action="delete" -->
             <!-- Add confirmation with onclick="return confirm('Are you sure?')" -->
-            
+            <c:if test="${deletionEnabled}">
+                <form method="post"
+                      action="${pageContext.request.contextPath}/client"
+                      style="display:inline;" >
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="${client.id}">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?')">
+                        Delete
+                    </button>
+                </form>
+            </c:if>
 
             <!-- TODO: Add Back to List button -->
             <!-- Link to: ${pageContext.request.contextPath}/clients -->
-            
+            <a href="${pageContext.request.contextPath}/client" class="btn btn-primary">Back</a>
         </div>
     </div>
 </body>

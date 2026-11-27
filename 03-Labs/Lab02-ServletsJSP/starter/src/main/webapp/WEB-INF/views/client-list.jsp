@@ -38,6 +38,7 @@
                     </c:otherwise>
                 </c:choose>
             </div>
+        </c:if>
 
         <!-- TODO: Add search form (optional) -->
         <!-- <form method="get" action="{pageContext.request.contextPath}/clients" class="search-form">
@@ -70,10 +71,10 @@
                 <!-- Example structure:-->
                  <c:forEach var="client" items="${clients}">
                     <tr>
-                        <td><c:out value="{client.id}" /></td>
-                        <td><c:out value="{client.name}" /></td>
-                        <td><c:out value="{client.email}" /></td>
-                        <td><c:out value="{client.accounts.size()}" /></td>
+                        <td><c:out value="${client.id}" /></td>
+                        <td><c:out value="${client.name}" /></td>
+                        <td><c:out value="${client.email}" /></td>
+                        <td><c:out value="${client.accounts.size()}" /></td>
                         <td>
                             <a href="${pageContext.request.contextPath}/client?id=${client.id}&action=view">View</a>
                             <a href="${pageContext.request.contextPath}/client?id=${client.id}&action=edit">Edit</a>

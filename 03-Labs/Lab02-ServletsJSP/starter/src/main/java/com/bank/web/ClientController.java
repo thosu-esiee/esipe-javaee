@@ -63,9 +63,8 @@ public class ClientController extends HttpServlet {
          String pageSizeParam = getServletContext().getInitParameter("web.pagination.default.size");
          defaultPageSize = (pageSizeParam != null) ? Integer.parseInt(pageSizeParam) : 10;
 
-
          String deletionEnabledParam = getServletContext().getInitParameter("feature.client.deletion.enabled");
-         deletionEnabled = (deletionEnabledParam != null) ? Boolean.parseBoolean(deletionEnabled) : false;
+         deletionEnabled = (deletionEnabledParam != null) ? Boolean.parseBoolean(deletionEnabledParam) : true;
 
         String appNameParam = getServletContext().getInitParameter("app.name");
          appName = (appNameParam != null) ? appNameParam : "Banking App";
@@ -78,8 +77,28 @@ public class ClientController extends HttpServlet {
          Account account1 = new Account("FR7612345678901234567890123", 1000.0, "CHECKING", client1.getId());
          account1.setId(1L);
          client1.addAccount(account1);
-        
-        
+
+        Client client2 = new Client("Etienne Kita", "etienne.kita@example.com");
+        clientService.create(client2);
+        Account account21 = new Account("FR7612345678901234567890777", 6700.0, "CHECKING", client2.getId());
+        account21.setId(2L);
+        Account account22 = new Account("FR7612345678901234567890778", 2000.0, "CHECKING", client2.getId());
+        account22.setId(3L);
+        client2.addAccount(account21);
+        client2.addAccount(account22);
+
+        Client client3 = new Client("Théo Constant", "theo.con@example.com");
+        clientService.create(client3);
+        Account account31 = new Account("FR7612345678901234567890727", 67.0, "CHECKING", client2.getId());
+        account31.setId(4L);
+        Account account32 = new Account("FR7612345678901234567890728", 6.9, "CHECKING", client2.getId());
+        account32.setId(5L);
+        Account account33 = new Account("FR7612345678901234567890729", -2.0, "CHECKING", client2.getId());
+        account33.setId(6L);
+        client3.addAccount(account31);
+        client3.addAccount(account32);
+        client3.addAccount(account33);
+
         log("ClientController initialized successfully");
     }
     
@@ -108,11 +127,11 @@ public class ClientController extends HttpServlet {
             if (action == null || "list".equals(action)) {
                 resp.sendRedirect(req.getContextPath() + "/clients");
             } else if ("view".equals(action)) {
+                req.setAttribute("deletionEnabled", deletionEnabled);
                 viewClient(req, resp);
             } else if ("new".equals(action)) {
                 showForm(req, resp);
             } else if ("edit".equals(action)) {
-
                 var id = Long.parseLong(req.getParameter("id"));
                 var client = clientService.findById(id);
                 req.setAttribute("client", client);
@@ -218,7 +237,7 @@ public class ClientController extends HttpServlet {
         
         // TODO: Set attribute and forward
         req.setAttribute("client", iencli);
-        req.getRequestDispatcher("/WEB-INF/views/client-details.jsp");
+        req.getRequestDispatcher("/WEB-INF/views/client-details.jsp").forward(req, resp);
     }
     
     /**
@@ -234,7 +253,7 @@ public class ClientController extends HttpServlet {
             throws ServletException, IOException {
 
         //attribute for edit is set in doGet
-        req.getRequestDispatcher("/WEB-INF/views/client-form.jsp");
+        req.getRequestDispatcher("/WEB-INF/views/client-form.jsp").forward(req, resp);
         
     }
     

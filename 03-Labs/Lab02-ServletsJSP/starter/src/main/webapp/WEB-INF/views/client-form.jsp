@@ -32,6 +32,7 @@
                     </c:otherwise>
                 </c:choose>
             </div>
+        </c:if>
 
         <!-- Client Form -->
         <form method="post" action="${pageContext.request.contextPath}/client" class="form">
