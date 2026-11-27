@@ -51,8 +51,11 @@ public class DatabaseHealthCheck implements HealthCheck {
         //   return builder.down()
         //     .withData("status", "disconnected")
         //     .build();
-        
-        return null; // TODO: Replace with actual response
+
+        if (databaseAvailable) {
+            return builder.up().withData("status", "connected").withData("type", "in-memory").build();
+        }
+        return builder.down().withData("status", "disconnected").build();
     }
     
     /**

@@ -72,7 +72,16 @@ public class WebAppReadinessCheck implements HealthCheck {
             //     .withData("services", servicesReady ? "ready" : "not ready")
             //     .build();
             
-            return null; // TODO: Replace with actual response
+            return servicesReady
+                    ? builder.up()
+                        .withData("configuration", "loaded")
+                        .withData("services", "initialized")
+                        .withData("app_name", appName)
+                        .build()
+                    : builder.down()
+                        .withData("configuration", configLoaded ? "loaded" : "not loaded")
+                        .withData("services", servicesReady ? "ready" : "not ready")
+                        .build(); // TODO: Replace with actual response
             
         } catch (Exception e) {
             // Return DOWN on any exception
