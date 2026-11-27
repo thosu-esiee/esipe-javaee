@@ -24,7 +24,7 @@ import java.util.zip.GZIPOutputStream;
  * @author Your Name
  * @version 1.0
  */
-@WebFilter(filterName = "CompressionFilter", urlPatterns = "/*")
+//@WebFilter(filterName = "CompressionFilter", urlPatterns = "/*")
 public class CompressionFilter implements Filter {
     
     private static final Logger LOGGER = Logger.getLogger(CompressionFilter.class.getName());

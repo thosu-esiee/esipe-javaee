@@ -4,6 +4,7 @@ package com.bank.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Client entity representing a bank customer.
@@ -19,42 +20,87 @@ public class Client {
     private String name;
     private String email;
     private List<Account> accounts;
-    
-    // TODO: Add default constructor
+
+
     // Initialize the accounts list to avoid NullPointerException
+    public Client() {
+        this.accounts = new ArrayList<>();
+    }
     
-    
-    // TODO: Add constructor with name and email parameters
     // Don't forget to initialize the accounts list
-    
-    
-    // TODO: Add getter for id
-    
-    
-    // TODO: Add setter for id
-    
-    
-    // TODO: Add getter for name
-    
-    
-    // TODO: Add setter for name
-    
-    
-    // TODO: Add getter for email
-    
-    
-    // TODO: Add setter for email
-    
-    
-    // TODO: Add getter for accounts
-    
-    
-    // TODO: Add setter for accounts
+    public Client(String name, String email) {
+        this();
+        this.name = name;
+        this.email = email;
+    }
+
+    public Client(Long id, String name, String email) {
+        this(name, email);
+        this.id = id;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public List<Account> getAccounts() {
+        return accounts;
+    }
+
+    public void setAccounts(List<Account> accounts) {
+        this.accounts = accounts;
+    }
+
+    public void addAccount(Account account) {
+        Objects.requireNonNull(account);
+        account.setClientId(id);
+        accounts.add(account);
+    }
+
+    public void removeAccount(Account account) {
+        Objects.requireNonNull(account);
+        accounts.remove(account);
+    }
     
     
     // TODO: Add toString() method
     // Include id, name, email, and number of accounts
-    
+    @Override
+    public String toString() {
+        return "Client: " + id + " " + name + " " + email + " " + accounts.size();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Client client = (Client) o;
+        return Objects.equals(id, client.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
 }
 
-// Made with Bob
+// Made with THEO

@@ -25,7 +25,7 @@ import java.util.logging.Logger;
  * @author Your Name
  * @version 1.0
  */
-@WebFilter(filterName = "AuthenticationFilter", urlPatterns = "/*")
+//@WebFilter(filterName = "AuthenticationFilter", urlPatterns = "/*")
 public class AuthenticationFilter implements Filter {
     
     private static final Logger LOGGER = Logger.getLogger(AuthenticationFilter.class.getName());

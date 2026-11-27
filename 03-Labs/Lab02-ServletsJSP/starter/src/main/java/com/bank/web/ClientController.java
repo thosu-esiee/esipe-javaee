@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -55,21 +56,21 @@ public class ClientController extends HttpServlet {
         super.init();
         
         // TODO: Initialize clientService (JavaBean)
-        // clientService = new ClientService();
+         clientService = new ClientService();
         
         // TODO: Read configuration from ServletContext
         // Example:
-        // String pageSizeParam = getServletContext().getInitParameter("web.pagination.default.size");
-        // defaultPageSize = (pageSizeParam != null) ? Integer.parseInt(pageSizeParam) : 10;
+         String pageSizeParam = getServletContext().getInitParameter("web.pagination.default.size");
+         defaultPageSize = (pageSizeParam != null) ? Integer.parseInt(pageSizeParam) : 10;
         
         // TODO: Add sample data
         // Create 3-5 sample clients with accounts
         // Example:
-        // Client client1 = new Client("John Doe", "john@example.com");
-        // clientService.create(client1);
-        // Account account1 = new Account("FR7612345678901234567890123", 1000.0, "CHECKING", client1.getId());
-        // account1.setId(1L);
-        // client1.addAccount(account1);
+         Client client1 = new Client("John Doe", "john@example.com");
+         clientService.create(client1);
+         Account account1 = new Account("FR7612345678901234567890123", 1000.0, "CHECKING", client1.getId());
+         account1.setId(1L);
+         client1.addAccount(account1);
         
         
         log("ClientController initialized successfully");
@@ -92,12 +93,29 @@ public class ClientController extends HttpServlet {
         
         String action = req.getParameter("action");
         
-        // TODO: Implement routing
-        // if (action == null || "list".equals(action)) {
-        //     listClients(req, resp);
-        // } else if ("view".equals(action)) {
-        //     viewClient(req, resp);
-        // } else if ...
+        // TODO: Implement
+        if ("/clients".equals(req.getServletPath())) {
+            listClients(req, resp);
+
+        } else if ("/client".equals(req.getServletPath())) {
+            if (action == null || "list".equals(action)) {
+                resp.sendRedirect(req.getContextPath() + "/clients");
+            } else if ("view".equals(action)) {
+                viewClient(req, resp);
+            } else if ("new".equals(action)) {
+                showForm(req, resp);
+            } else if ("edit".equals(action)) {
+
+                var id = Long.parseLong(req.getParameter("id"));
+                var client = clientService.findById(id);
+                req.setAttribute("client", client);
+                showForm(req, resp);
+            } else {
+                resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Unknown action: " + action);
+            }
+        } else {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        }
         
     }
     
@@ -119,9 +137,20 @@ public class ClientController extends HttpServlet {
         String action = req.getParameter("action");
         
         // TODO: Implement form handling
-        // if ("create".equals(action)) {
-        //     createClient(req, resp);
-        // } else if ...
+        switch(action) {
+            case "create":
+                createClient(req, resp);
+                break;
+            case "update":
+                updateClient(req, resp);
+                break;
+            case "delete":
+                deleteClient(req, resp);
+                break;
+            default:
+                resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Unknown action: " + action);
+                return;
+        }
         
     }
     
@@ -139,12 +168,17 @@ public class ClientController extends HttpServlet {
             throws ServletException, IOException {
         
         // TODO: Get clients from service
-        
+        var clients = clientService.findAll();
+
+        req.setAttribute("clients", clients);
+        req.setAttribute("appName", appName);
+        req.setAttribute("deletionEnabled", deletionEnabled);
         
         // TODO: Set attributes
         
         
         // TODO: Forward to JSP
+        req.getRequestDispatcher("/WEB-INF/views/client-list.jsp");
         
     }
     
@@ -163,16 +197,21 @@ public class ClientController extends HttpServlet {
             throws ServletException, IOException {
         
         // TODO: Get id parameter and parse to Long
+        var id = Long.parseLong(req.getParameter("id"));
+
         
         
         // TODO: Find client
-        
+        var iencli = clientService.findById(id);
         
         // TODO: Check if found
-        
+        if(iencli == null) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Id not found");
+        }
         
         // TODO: Set attribute and forward
-        
+        req.setAttribute("client", iencli);
+        req.getRequestDispatcher("/WEB-INF/views/client-details.jsp");
     }
     
     /**
@@ -186,13 +225,9 @@ public class ClientController extends HttpServlet {
      */
     private void showForm(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        
-        String action = req.getParameter("action");
-        
-        // TODO: If editing, get client
-        
-        
-        // TODO: Set attribute and forward
+
+        //attribute for edit is set in doGet
+        req.getRequestDispatcher("/WEB-INF/views/client-form.jsp");
         
     }
     
@@ -209,18 +244,23 @@ public class ClientController extends HttpServlet {
      */
     private void createClient(HttpServletRequest req, HttpServletResponse resp)
             throws IOException, ServletException {
-        
-        // TODO: Get parameters
-        
-        
-        // TODO: Validate
-        
-        
-        // TODO: Create and save
-        
-        
-        // TODO: Redirect (PRG pattern)
-        
+
+        var name = req.getParameter("name");
+        var email = req.getParameter("email");
+
+        if (name == null) {
+            resp.sendRedirect("/client?action=new&error=name_required");
+            return;
+        }
+        if (email == null) {
+            resp.sendRedirect("/client?action=new&error=email_required");
+            return;
+        }
+
+        clientService.create(new Client(name, email));
+
+        resp.sendRedirect("/clients?message=created");
+
     }
     
     /**
@@ -236,9 +276,31 @@ public class ClientController extends HttpServlet {
      */
     private void updateClient(HttpServletRequest req, HttpServletResponse resp)
             throws IOException, ServletException {
-        
-        // TODO: Implement update logic
-        
+
+        var id = Long.parseLong(req.getParameter("id"));
+        var name = req.getParameter("name");
+        var email = req.getParameter("email");
+
+        if (name == null) {
+            resp.sendRedirect("/client?action=edit&error=name_required");
+            return;
+        }
+        if (email == null) {
+            resp.sendRedirect("/client?action=edit&error=email_required");
+            return;
+        }
+
+        var client = clientService.findById(id);
+        if(client == null) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Client with id " + id + " does not exist");
+            return;
+        }
+        client.setName(name);
+        client.setEmail(email);
+
+        clientService.update(client);
+
+        resp.sendRedirect("/clients?message=updated");
     }
     
     /**
@@ -253,9 +315,18 @@ public class ClientController extends HttpServlet {
      */
     private void deleteClient(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
-        
-        // TODO: Implement delete logic
-        
+
+        var id = Long.parseLong(req.getParameter("id"));
+
+
+        var client = clientService.findById(id);
+        if(client == null) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Client with id " + id + " does not exist");
+            return;
+        }
+        clientService.delete(client.getId());
+
+        resp.sendRedirect("/clients?message=deleted");
     }
     
     /**
@@ -268,4 +339,4 @@ public class ClientController extends HttpServlet {
     }
 }
 
-// Made with Bob
+// Made with Love <3, Etienne & Theo

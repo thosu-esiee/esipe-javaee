@@ -24,7 +24,7 @@
         
 
         <!-- TODO: Add search form (optional) -->
-        <!-- <form method="get" action="${pageContext.request.contextPath}/clients" class="search-form">
+        <!-- <form method="get" action="{pageContext.request.contextPath}/clients" class="search-form">
             <input type="text" name="search" placeholder="Search by name..." />
             <button type="submit">Search</button>
         </form> -->
@@ -42,7 +42,7 @@
             </thead>
             <tbody>
                 <!-- TODO: Loop through clients using c:forEach -->
-                <!-- Hint: <c:forEach var="client" items="${clients}"> -->
+                <!-- Hint: c:forEach var="client" items="{clients}"> -->
                 
                 <!-- TODO: For each client, create a table row with: -->
                 <!-- - client.id -->
@@ -53,8 +53,8 @@
                 
                 <!-- Example structure:
                 <tr>
-                    <td>${client.id}</td>
-                    <td><c:out value="${client.name}" /></td>
+                    <td>{client.id}</td>
+                    <td>c:out value="{client.name}" /></td>
                     <td>TODO: email</td>
                     <td>TODO: account count</td>
                     <td>
@@ -76,7 +76,7 @@
         <!-- Actions -->
         <div class="actions">
             <!-- TODO: Add "New Client" button -->
-            <!-- Link to: ${pageContext.request.contextPath}/client?action=new -->
+            <!-- Link to: {pageContext.request.contextPath}/client?action=new -->
             
         </div>
 
