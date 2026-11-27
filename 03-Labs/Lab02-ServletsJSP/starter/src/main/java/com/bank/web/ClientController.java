@@ -62,6 +62,13 @@ public class ClientController extends HttpServlet {
         // Example:
          String pageSizeParam = getServletContext().getInitParameter("web.pagination.default.size");
          defaultPageSize = (pageSizeParam != null) ? Integer.parseInt(pageSizeParam) : 10;
+
+
+         String deletionEnabledParam = getServletContext().getInitParameter("feature.client.deletion.enabled");
+         deletionEnabled = (deletionEnabledParam != null) ? Boolean.parseBoolean(deletionEnabled) : false;
+
+        String appNameParam = getServletContext().getInitParameter("app.name");
+         appName = (appNameParam != null) ? appNameParam : "Banking App";
         
         // TODO: Add sample data
         // Create 3-5 sample clients with accounts
@@ -178,7 +185,7 @@ public class ClientController extends HttpServlet {
         
         
         // TODO: Forward to JSP
-        req.getRequestDispatcher("/WEB-INF/views/client-list.jsp");
+        req.getRequestDispatcher("/WEB-INF/views/client-list.jsp").forward(req, resp);
         
     }
     
