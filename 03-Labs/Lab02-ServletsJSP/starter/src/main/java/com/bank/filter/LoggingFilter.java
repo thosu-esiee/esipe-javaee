@@ -6,7 +6,9 @@ import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.*;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.logging.Logger;
 
 /**
@@ -21,7 +23,7 @@ import java.util.logging.Logger;
  * @author Your Name
  * @version 1.0
  */
-//@WebFilter(filterName = "LoggingFilter", urlPatterns = "/*")
+@WebFilter(filterName = "LoggingFilter", urlPatterns = "/*")
 public class LoggingFilter implements Filter {
     
     private static final Logger LOGGER = Logger.getLogger(LoggingFilter.class.getName());
@@ -39,21 +41,24 @@ public class LoggingFilter implements Filter {
         HttpServletResponse httpResponse = (HttpServletResponse) response;
         
         // TODO: Record start time
-        long startTime = 0; // TODO: Get current time in milliseconds
+        long startTime = System.currentTimeMillis(); // TODO: Get current time in milliseconds
         
         // TODO: Log request details (call logRequest method)
+        logRequest(httpRequest);
         
         // TODO: Wrap response to capture status code
         ResponseWrapper responseWrapper = new ResponseWrapper(httpResponse);
         
         try {
             // TODO: Continue with the filter chain
+            chain.doFilter(request, responseWrapper);
         } finally {
             // TODO: Record end time and calculate duration
-            long endTime = 0; // TODO: Get current time
-            long duration = 0; // TODO: Calculate duration
+            long endTime = System.currentTimeMillis(); // TODO: Get current time
+            long duration = endTime - startTime; // TODO: Calculate duration
             
             // TODO: Log response details (call logResponse method)
+            logResponse(httpRequest, responseWrapper, duration);
         }
     }
     
@@ -73,12 +78,25 @@ public class LoggingFilter implements Filter {
         // TODO: Log request URI
         // TODO: Log query string
         // TODO: Log remote address
+        logMessage.append("HTTP method: ").append(request.getMethod()).append("\n")
+                    .append("Request URI: ").append(request.getRequestURI()).append("\n")
+                    .append("Query string: ").append(request.getQueryString()).append("\n")
+                    .append("Remote address: ").append(request.getRemoteAddr()).append("\n");
         
         // TODO: Log request parameters
         logMessage.append("Parameters:\n");
         // TODO: Iterate through parameter names and values
+        request.getParameterMap().forEach((name, value) -> {
+            logMessage.append("\t- ").append(name).append(": ").append(Arrays.toString(value)).append("\n");
+        });
+
         
         // TODO: Log session info if exists
+        var session = request.getSession(false);
+        if (session != null) {
+            logMessage.append("Session ID: ").append(session.getId()).append("\n");
+            logMessage.append("Session Created: ").append(new java.util.Date(session.getCreationTime())).append("\n");
+        }
         
         logMessage.append("======================================");
         LOGGER.info(logMessage.toString());
@@ -96,8 +114,16 @@ public class LoggingFilter implements Filter {
         // TODO: Log status code
         // TODO: Log content type
         // TODO: Log execution time
-        
+        logMessage.append("HTTP method: ").append(request.getMethod()).append("\n")
+                .append("Request URI: ").append(request.getRequestURI()).append("\n")
+                .append("Status code: ").append(response.getStatus()).append("\n")
+                .append("Content type: ").append(response.getContentType()).append("\n")
+                .append("Execution time: ").append(duration).append("\n");
+
         // TODO: Add warning for slow requests (> 1 second)
+        if (duration > 1000) {
+            logMessage.append("you are slow irl");
+        }
         
         logMessage.append("=======================================");
         LOGGER.info(logMessage.toString());
@@ -117,21 +143,29 @@ public class LoggingFilter implements Filter {
         @Override
         public void setStatus(int sc) {
             // TODO: Store status code and call super
+            status = sc;
+            super.setStatus(sc);
         }
         
         @Override
         public void sendError(int sc) throws IOException {
             // TODO: Store status code and call super
+            status = sc;
+            super.sendError(sc);
         }
         
         @Override
         public void sendError(int sc, String msg) throws IOException {
             // TODO: Store status code and call super
+            status = sc;
+            super.sendError(sc, msg);
         }
         
         @Override
         public void sendRedirect(String location) throws IOException {
             // TODO: Store status code (SC_FOUND) and call super
+            status = HttpServletResponse.SC_FOUND;
+            super.sendRedirect(location);
         }
         
         public int getStatus() {
